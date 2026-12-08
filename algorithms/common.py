@@ -2,19 +2,16 @@
 
 
 def ensure_non_negative_weights(graph):
-    """Çizgede negatif ağırlıklı kenar varsa ``ValueError`` verir. Zaman: O(V + E).
+    """Çizgede negatif ağırlıklı kenar varsa ``ValueError`` verir. Zaman: O(1).
 
     Dijkstra, kesinleşen bir mesafenin sonradan küçülmeyeceğini varsayar;
     negatif ağırlıklı bir kenar bu varsayımı bozar.
     """
     # Örnek: 0→1 (2), 0→2 (3), 2→1 (-2). Dijkstra 1'i 2 mesafeyle "kesinleşti" sayar,
     # oysa 0→2→1 yolu 3 + (-2) = 1'dir. Varsayım bozulur, sonraki mesafeler yanlış çıkabilir.
-    for source, target, weight in graph.edges():
-        if weight < 0:
-            raise ValueError(
-                "Dijkstra negatif ağırlıklı kenarla çalışmaz: "
-                f"{source} → {target} (ağırlık {weight})"
-            )
+    # Kenarlar taranmaz; Graph'ın add_edge sırasında tuttuğu bayrağa bakılır.
+    if graph.has_negative_weight:
+        raise ValueError("Dijkstra negatif ağırlıklı kenarla çalışmaz")
 
 
 def reconstruct_path(previous, source, target):

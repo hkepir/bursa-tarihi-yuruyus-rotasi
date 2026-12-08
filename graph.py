@@ -52,8 +52,8 @@ class Graph:
 
         Ters yöndeki kenar eklenmez. Zaman: O(1) amortize.
         """
-        self.validate_vertex(source)
-        self.validate_vertex(target)
+        self._validate_vertex(source)
+        self._validate_vertex(target)
         _validate_weight(weight)
 
         self._adjacency[source].append((target, weight))
@@ -65,7 +65,7 @@ class Graph:
         İç liste dışarıya verilmez; yalnızca üzerinde bir dolaştırıcı döner.
         Dolaştırıcıyı almak O(1), tamamını gezmek O(outdegree(vertex)) sürer.
         """
-        self.validate_vertex(vertex)
+        self._validate_vertex(vertex)
         return iter(self._adjacency[vertex]) #listenin kendisini değil, bir dolaştırıcıyı döndürür
 
     def vertices(self):
@@ -78,13 +78,9 @@ class Graph:
             for target, weight in adjacency:
                 yield source, target, weight
     #iki tür doğrulama
-    def validate_vertex(self, vertex):
-        """``vertex`` bu çizgenin geçerli bir düğümü değilse hata verir. Zaman: O(1).
-
-        Algoritmalar da kaynak düğümü aynı kurallarla doğrulamak için kullanır.
-        """
+    def _validate_vertex(self, vertex):
         if not _is_integer(vertex):
-            raise TypeError(f"Düğüm tamsayı olmalıdır: {vertex!r}") # 1 ya da 1.0 gibi float değerler geçersizdir
+            raise TypeError(f"Düğüm tamsayı olmalıdır: {vertex!r}") # "1" (metin) ya da 1.0 (float) gibi tamsayı olmayan türler geçersizdir
         if not 0 <= vertex < self._vertex_count:
             raise ValueError(
                 f"Düğüm {vertex} geçersiz; geçerli düğümler 0 ile V-1 arasındadır "

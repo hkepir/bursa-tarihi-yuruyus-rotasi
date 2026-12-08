@@ -69,6 +69,14 @@ class AddEdgeTests(unittest.TestCase):
 
         self.assertEqual(list(graph.edges()), [(0, 1, -3), (0, 1, 0), (1, 0, 2.5)])
 
+    def test_negative_weight_flag(self):
+        graph = Graph(2)
+        graph.add_edge(0, 1, 0)
+        self.assertFalse(graph.has_negative_weight)
+
+        graph.add_edge(1, 0, -1)
+        self.assertTrue(graph.has_negative_weight)
+
     def test_parallel_edges_are_kept(self):
         graph = Graph(2)
         graph.add_edge(0, 1, 7)
