@@ -1,6 +1,6 @@
 # En Kısa Yol Algoritmaları Projesi
 
-Bu proje, ağırlıklı ve yönlü çizgelerde üç tek kaynaklı en kısa yol
+Bu proje Algoritma Programlama Dersi dönem proje ödevi için geliştirilmiş, ağırlıklı ve yönlü çizgelerde üç tek kaynaklı en kısa yol
 algoritmasının kuramsal ve deneysel karşılaştırmasını içerir:
 
 - Dizi tabanlı Dijkstra
