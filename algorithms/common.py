@@ -7,6 +7,8 @@ def ensure_non_negative_weights(graph):
     Dijkstra, kesinleşen bir mesafenin sonradan küçülmeyeceğini varsayar;
     negatif ağırlıklı bir kenar bu varsayımı bozar.
     """
+    # Örnek: 0→1 (2), 0→2 (3), 2→1 (-2). Dijkstra 1'i 2 mesafeyle "kesinleşti" sayar,
+    # oysa 0→2→1 yolu 3 + (-2) = 1'dir. Varsayım bozulur, sonraki mesafeler yanlış çıkabilir.
     for source, target, weight in graph.edges():
         if weight < 0:
             raise ValueError(
@@ -29,6 +31,7 @@ def reconstruct_path(previous, source, target):
             )
 
     # Hedeften başlayıp önceki düğümleri izleyerek kaynağa doğru geri yürü.
+    # Örnek: previous = [None, 2, 0], target = 1 → 1, 2, 0 toplanır → ters çevrilince [0, 2, 1].
     path = []
     vertex = target
     while vertex is not None:
@@ -39,6 +42,7 @@ def reconstruct_path(previous, source, target):
         vertex = previous[vertex]
 
     path.reverse()
+    # Geri yürüyüş kaynakta bitmediyse hedefe kaynaktan ulaşılamıyor demektir.
     if path[0] != source:
         return []
     return path

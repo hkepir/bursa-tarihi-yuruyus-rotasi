@@ -24,17 +24,24 @@ def dijkstra_array(graph, source):
 
     Kaynak geçersizse ya da çizgede negatif ağırlıklı kenar varsa hata verir.
     """
+    # Girdi kontrolü: kaynak geçerli bir düğüm mü, çizgede negatif kenar var mı?
     graph.validate_vertex(source)
     ensure_non_negative_weights(graph)
 
+    # Başlangıç durumu:
+    #   distances[v]: kaynaktan v'ye bilinen en kısa mesafe; kaynak 0, diğerleri ∞ (yol bilinmiyor)
+    #   previous[v] : en kısa yolda v'den önceki düğüm; yolu sonradan geri izlemek için
+    #   visited[v]  : v'nin mesafesi kesinleşti mi?
     vertex_count = graph.vertex_count
     distances = [math.inf] * vertex_count
     previous = [None] * vertex_count
     visited = [False] * vertex_count
     distances[source] = 0
 
+    # Her turda bir düğümün mesafesi kesinleşir; bu yüzden en fazla V tur gerekir.
     for _ in range(vertex_count):
         # 1) Ziyaret edilmemiş en yakın düğümü doğrusal taramayla bul: O(V).
+        #    "<" kullanıldığı için eşitlikte önce görülen, yani küçük numaralı düğüm seçilir.
         current = None
         best = math.inf
         for vertex in range(vertex_count):
@@ -42,12 +49,16 @@ def dijkstra_array(graph, source):
                 best = distances[vertex]
                 current = vertex
 
-        # Kalan düğümlerin hiçbirine ulaşılamıyorsa dur.
+        # Seçilecek düğüm yoksa kalanların hepsi ∞: onlara hiç yol yok, dur.
         if current is None:
             break
+
+        # current'ın mesafesi artık kesin: ziyaret edilmemiş başka bir düğüm üzerinden
+        # gelen her yol en az best uzunluğundadır, çünkü kenarlar negatif değildir.
         visited[current] = True
 
-        # 2) current'tan çıkan kenarları gevşet.
+        # 2) Gevşetme: current üzerinden target'a gitmek bilinen yoldan kısaysa güncelle.
+        #    Örnek: best = 1, weight = 2, distances[target] = 4 → 1 + 2 = 3 < 4, güncellenir.
         for target, weight in graph.neighbors(current):
             new_distance = best + weight
             if new_distance < distances[target]:
