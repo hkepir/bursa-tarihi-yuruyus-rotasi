@@ -35,6 +35,10 @@ class Graph:
         self._vertex_count = vertex_count
         self._edge_count = 0
         self._adjacency = [[] for _ in range(vertex_count)]
+        # Negatif kenar eklendiğinde add_edge bunu işaretler. Dijkstra kenarları O(E)'de
+        # taramak yerine bu bayrağa O(1)'de bakar; tarama yoğun çizgelerde ölçülen
+        # sürenin çoğunu oluşturuyordu.
+        self.has_negative_weight = False
 
     @property
     def vertex_count(self):
@@ -52,10 +56,12 @@ class Graph:
 
         Ters yöndeki kenar eklenmez. Zaman: O(1) amortize.
         """
-        self._validate_vertex(source)
-        self._validate_vertex(target)
+        self.validate_vertex(source)
+        self.validate_vertex(target)
         _validate_weight(weight)
 
+        if weight < 0:
+            self.has_negative_weight = True
         self._adjacency[source].append((target, weight))
         self._edge_count += 1
 
@@ -65,7 +71,7 @@ class Graph:
         İç liste dışarıya verilmez; yalnızca üzerinde bir dolaştırıcı döner.
         Dolaştırıcıyı almak O(1), tamamını gezmek O(outdegree(vertex)) sürer.
         """
-        self._validate_vertex(vertex)
+        self.validate_vertex(vertex)
         return iter(self._adjacency[vertex]) #listenin kendisini değil, bir dolaştırıcıyı döndürür
 
     def vertices(self):
@@ -78,7 +84,11 @@ class Graph:
             for target, weight in adjacency:
                 yield source, target, weight
     #iki tür doğrulama
-    def _validate_vertex(self, vertex):
+    def validate_vertex(self, vertex):
+        """``vertex`` bu çizgenin geçerli bir düğümü değilse hata verir. Zaman: O(1).
+
+        Algoritmalar da kaynak düğümü aynı kurallarla doğrulamak için kullanır.
+        """
         if not _is_integer(vertex):
             raise TypeError(f"Düğüm tamsayı olmalıdır: {vertex!r}") # "1" (metin) ya da 1.0 (float) gibi tamsayı olmayan türler geçersizdir
         if not 0 <= vertex < self._vertex_count:
