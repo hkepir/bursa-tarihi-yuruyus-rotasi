@@ -98,6 +98,22 @@ class Graph:
             ) #tür doğru aralık değer dışında
 
 
+def random_graph(vertex_count, edge_count, rng, max_weight=100):
+    """Öz döngüsü ve paralel kenarı olmayan, tam edge_count kenarlı rastgele yönlü çizge.
+
+    Ağırlıklar 0..max_weight arasında tamsayıdır (ödev: negatif olmayan tamsayı ağırlık).
+    """
+    graph = Graph(vertex_count)
+    others = vertex_count - 1
+    # u ≠ v olan her (u, v) çiftine 0..V(V-1)-1 arasında bir numara karşılık gelir.
+    # sample tekrar etmeyen numaralar seçtiği için aynı kenar iki kez eklenmez.
+    for code in rng.sample(range(vertex_count * others), edge_count):
+        source, rest = divmod(code, others)
+        target = rest if rest < source else rest + 1  # source'u atla: öz döngü olmaz
+        graph.add_edge(source, target, rng.randint(0, max_weight))
+    return graph
+
+
 def _is_integer(value):
     # bool, int'in alt sınıfıdır; True/False'un düğüm sayılmasını engelliyoruz.
     return isinstance(value, Integral) and not isinstance(value, bool)

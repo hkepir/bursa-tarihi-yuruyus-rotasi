@@ -1,8 +1,9 @@
 """Graph sınıfının birim testleri."""
 
+import random
 import unittest
 
-from graph import Graph
+from graph import Graph, random_graph
 
 
 class GraphConstructionTests(unittest.TestCase):
@@ -166,6 +167,16 @@ class TraversalTests(unittest.TestCase):
 
         self.assertEqual(len(edges), graph.edge_count)
         self.assertCountEqual(edges, expected)
+
+
+class RandomGraphTests(unittest.TestCase):
+    def test_random_graph_is_simple_with_requested_edge_count(self):
+        graph = random_graph(30, 200, random.Random(1))
+        edges = list(graph.edges())
+
+        self.assertEqual(len(edges), 200)
+        self.assertTrue(all(u != v and 0 <= w <= 100 for u, v, w in edges))
+        self.assertEqual(len({(u, v) for u, v, _ in edges}), 200)  # paralel kenar yok
 
 
 if __name__ == "__main__":
